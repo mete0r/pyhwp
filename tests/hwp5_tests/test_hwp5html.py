@@ -82,3 +82,14 @@ class HtmlConvTest(TestBase):
 
         self.transform.extract_bindata_dir(hwp5file, bindata_dir)
         self.assertFalse(os.path.exists(bindata_dir))
+
+    def test_text_inside_fields(self):
+        # A hyperlink field wraps the text it covers; that text must reach the
+        # output like any other text of the paragraph.
+        self.hwp5file_name = 'issue144-fields-crossing-lineseg-boundary.hwp'
+        output = io.BytesIO()
+        with closing(self.hwp5file) as hwp5file:
+            self.transform.transform_hwp5_to_xhtml(hwp5file, output)
+        xhtml = output.getvalue().decode('utf-8')
+        self.assertIn('google google google', xhtml)
+        self.assertIn('mail gmail gmail', xhtml)
