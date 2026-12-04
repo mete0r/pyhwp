@@ -84,6 +84,18 @@
         <xsl:element name="div">
           <xsl:attribute name="class">Page</xsl:attribute>
           <xsl:apply-templates />
+          <xsl:if test=".//FootNote">
+            <xsl:element name="div">
+              <xsl:attribute name="class">footnotes</xsl:attribute>
+              <xsl:apply-templates select=".//FootNote" mode="note-body" />
+            </xsl:element>
+          </xsl:if>
+          <xsl:if test=".//EndNote">
+            <xsl:element name="div">
+              <xsl:attribute name="class">endnotes</xsl:attribute>
+              <xsl:apply-templates select=".//EndNote" mode="note-body" />
+            </xsl:element>
+          </xsl:if>
         </xsl:element>
         <xsl:apply-templates select="//Footer" mode="div" />
       </xsl:element>
@@ -127,7 +139,7 @@
         </xsl:choose>
       </xsl:attribute>
       <xsl:for-each select="LineSeg">
-        <xsl:apply-templates select="Text|ControlChar|AutoNumbering|TableControl[@inline='1']|GShapeObjectControl[@inline='1']" />
+        <xsl:apply-templates select="Text|ControlChar|AutoNumbering|TableControl[@inline='1']|GShapeObjectControl[@inline='1']|FootNote|EndNote" />
       </xsl:for-each>
     </xsl:element>
     <xsl:apply-templates select="LineSeg/TableControl[@inline='0']" />
@@ -135,6 +147,35 @@
   </xsl:template>
 
   <xsl:template match="ControlChar"><xsl:value-of select="@char"/></xsl:template>
+
+  <!--
+    A footnote or an endnote leaves a numbered reference where it is anchored;
+    its paragraphs are written after the section's content, each linked back.
+  -->
+  <xsl:template match="FootNote|EndNote">
+    <xsl:element name="sup">
+      <xsl:element name="a">
+        <xsl:attribute name="class">
+          <xsl:if test="self::FootNote">footnote-ref</xsl:if>
+          <xsl:if test="self::EndNote">endnote-ref</xsl:if>
+        </xsl:attribute>
+        <xsl:attribute name="id"><xsl:value-of select="generate-id()"/>-ref</xsl:attribute>
+        <xsl:attribute name="href">#<xsl:value-of select="generate-id()"/></xsl:attribute>
+        <xsl:value-of select="@number" />
+      </xsl:element>
+    </xsl:element>
+  </xsl:template>
+
+  <xsl:template match="FootNote|EndNote" mode="note-body">
+    <xsl:element name="div">
+      <xsl:attribute name="class">
+        <xsl:if test="self::FootNote">footnote</xsl:if>
+        <xsl:if test="self::EndNote">endnote</xsl:if>
+      </xsl:attribute>
+      <xsl:attribute name="id"><xsl:value-of select="generate-id()"/></xsl:attribute>
+      <xsl:apply-templates select="ListHeader/Paragraph" />
+    </xsl:element>
+  </xsl:template>
 
   <xsl:template match="Paragraph/LineSeg/Text">
     <xsl:element name="span">

@@ -6,6 +6,8 @@ CHANGES
 
 - [CVE-2023-0286] Depends on cryptography >= 40.0.1
 - [CVE-2022-2309] Depends on lxml >= 4.9,2
+- hwp5html: footnotes and endnotes are written after the section's content,
+  linked to a numbered reference where each is anchored. They were dropped.
 
 
 0.1b15 (2020-05-30)

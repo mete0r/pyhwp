@@ -82,3 +82,18 @@ class HtmlConvTest(TestBase):
 
         self.transform.extract_bindata_dir(hwp5file, bindata_dir)
         self.assertFalse(os.path.exists(bindata_dir))
+
+    def test_footnotes_and_endnotes(self):
+        # Each note leaves a reference where it is anchored and its text after
+        # the section's content.
+        self.hwp5file_name = 'footnote-endnote.hwp'
+        output = io.BytesIO()
+        with closing(self.hwp5file) as hwp5file:
+            self.transform.transform_hwp5_to_xhtml(hwp5file, output)
+        xhtml = output.getvalue().decode('utf-8')
+        self.assertEqual(2, xhtml.count('class="footnote-ref"'))
+        self.assertEqual(2, xhtml.count('class="endnote-ref"'))
+        self.assertIn('class="footnotes"', xhtml)
+        self.assertIn('class="endnotes"', xhtml)
+        self.assertIn('각주 두 번째입니다.', xhtml)
+        self.assertIn('미주 두 번째입니다.', xhtml)
