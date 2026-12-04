@@ -127,7 +127,7 @@
         </xsl:choose>
       </xsl:attribute>
       <xsl:for-each select="LineSeg">
-        <xsl:apply-templates select="Text|ControlChar|AutoNumbering|TableControl[@inline='1']|GShapeObjectControl[@inline='1']" />
+        <xsl:apply-templates select="Text|ControlChar|AutoNumbering|TableControl[@inline='1']|GShapeObjectControl[@inline='1']|*[starts-with(local-name(), 'Field')]" />
       </xsl:for-each>
     </xsl:element>
     <xsl:apply-templates select="LineSeg/TableControl[@inline='0']" />
@@ -136,9 +136,17 @@
 
   <xsl:template match="ControlChar"><xsl:value-of select="@char"/></xsl:template>
 
-  <xsl:template match="Paragraph/LineSeg/Text">
+  <!--
+    A field (a hyperlink, a click-here field, a bookmark, ...) wraps the text it
+    covers, so that text is one level deeper than the line segment.
+  -->
+  <xsl:template match="*[starts-with(local-name(), 'Field')]">
+    <xsl:apply-templates select="Text|ControlChar|AutoNumbering|*[starts-with(local-name(), 'Field')]" />
+  </xsl:template>
+
+  <xsl:template match="Paragraph/LineSeg//Text">
     <xsl:element name="span">
-      <xsl:variable name="styleid" select="../../@style-id"/>
+      <xsl:variable name="styleid" select="ancestor::Paragraph[1]/@style-id"/>
       <xsl:variable name="style" select="//Style[number($styleid)+1]" />
       <xsl:variable name="stylename" select="$style/@name" />
       <xsl:variable name="stylencname" select="translate($stylename, ' ', '-')" />

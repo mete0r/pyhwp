@@ -6,6 +6,8 @@ CHANGES
 
 - [CVE-2023-0286] Depends on cryptography >= 40.0.1
 - [CVE-2022-2309] Depends on lxml >= 4.9,2
+- hwp5html: text inside fields (hyperlinks, click-here fields and the like)
+  is no longer dropped.
 
 
 0.1b15 (2020-05-30)
