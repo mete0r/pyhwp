@@ -14,3 +14,5 @@ olefile==0.44 ; platform_python_implementation != "Jython"
     # via -r requirements.in
 pycparser==2.19
     # via cffi
+six==1.14.0
+    # via -r requirements.in
